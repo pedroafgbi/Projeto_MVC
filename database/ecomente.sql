@@ -84,7 +84,8 @@ CREATE TABLE `users` (
   `cpf` char(11) NOT NULL,
   `birth_date` date NOT NULL,
   `password` varchar(255) NOT NULL DEFAULT '',
-  `active` tinyint(1) NOT NULL DEFAULT 1
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `id_avatar` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -132,7 +133,10 @@ ALTER TABLE `quiz`
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id_user`),
   ADD UNIQUE KEY `email` (`email`),
-  ADD UNIQUE KEY `cpf` (`cpf`);
+  ADD UNIQUE KEY `cpf` (`cpf`),
+  ADD KEY `id_avatar` (`id_avatar`),
+  ADD CONSTRAINT `fk_users_avatar` FOREIGN KEY (`id_avatar`)
+    REFERENCES `avatares` (`id_avatar`) ON DELETE SET NULL;
 
 --
 -- AUTO_INCREMENT para tabelas despejadas

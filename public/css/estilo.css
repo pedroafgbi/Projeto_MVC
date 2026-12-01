@@ -78,7 +78,75 @@ header.bg-dark h1 {
 }
 
 #quizzes {
-    background-color: #edf3e9;
+    background:
+        radial-gradient(ellipse at top right, rgba(167, 195, 139, 0.26), transparent 35%),
+        linear-gradient(180deg, #edf3e9 0%, #f5f7f1 100%);
+    border-top: 1px solid #dce5d8;
+}
+
+.quizzes-heading {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #d5e0d1;
+}
+
+.quizzes-heading-icon {
+    display: grid;
+    width: 3.75rem;
+    height: 3.75rem;
+    flex: 0 0 3.75rem;
+    place-items: center;
+    border-radius: 1.1rem;
+    color: #fff;
+    background: linear-gradient(145deg, #3f7655, #244b36);
+    box-shadow: 0 0.4rem 1rem rgba(39, 78, 52, 0.2);
+    font-size: 1.65rem;
+}
+
+.quizzes-eyebrow {
+    color: #527d49;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.quiz-list-card {
+    border-left: 0.3rem solid #527d49;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.quiz-list-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.75rem 1.75rem rgba(35, 67, 45, 0.14) !important;
+}
+
+.quiz-empty-state {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px dashed #b6c8af;
+    border-radius: 1rem;
+    color: #496d49;
+    background: rgba(255, 254, 250, 0.8);
+}
+
+.quiz-empty-state i {
+    font-size: 1.75rem;
+}
+
+.user-name-link {
+    color: #244b36;
+    font-size: 1.025rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.user-name-link:hover,
+.user-name-link:focus-visible {
+    color: #3f7655;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
 }
 
 .card {
@@ -107,6 +175,119 @@ header.bg-dark h1 {
 
 .quiz-feedback:empty {
     display: none;
+}
+
+.quiz-page {
+    min-height: 70vh;
+    background:
+        radial-gradient(ellipse at top left, rgba(167, 195, 139, 0.22), transparent 38%),
+        linear-gradient(180deg, #f3f6ef 0%, #fbfcf9 100%);
+}
+
+.quiz-back-link {
+    color: #355f43;
+    font-weight: 600;
+}
+
+.quiz-experience {
+    max-width: 860px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.quiz-banner {
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    color: #fff;
+    background: linear-gradient(125deg, #244b36 0%, #3f7655 58%, #6f9861 100%);
+}
+
+.quiz-banner p {
+    max-width: 42rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.quiz-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.quiz-panel {
+    padding: clamp(1.5rem, 5vw, 3rem);
+}
+
+.quiz-detail-badge {
+    padding: 0.6rem 0.85rem;
+    color: #355f43;
+    background: #edf3e9;
+    font-size: 0.85rem;
+}
+
+.quiz-progress-track {
+    height: 0.65rem;
+    border-radius: 999px;
+    background-color: #e6ecdf;
+}
+
+.quiz-progress-bar {
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3f7655, #83a77b);
+    transition: width 240ms ease;
+}
+
+.quiz-question-title {
+    line-height: 1.4;
+}
+
+.quiz-answer-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.quiz-answer-option {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #dce5d8;
+    border-radius: 0.9rem;
+    background: #fbfcf9;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.quiz-answer-option:hover,
+.quiz-answer-option.selected {
+    border-color: #83a77b;
+    background: #eff5e9;
+}
+
+.quiz-answer-option:hover {
+    transform: translateY(-1px);
+}
+
+.quiz-answer-option .form-check-input {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.quiz-feedback:not(:empty) {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    color: #355f43;
+    background: #edf3e9;
+    font-weight: 600;
+}
+
+.quiz-result-icon {
+    color: #527d49;
+    font-size: 3.5rem;
 }
 
 .btn-primary {

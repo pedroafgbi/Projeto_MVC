@@ -10,7 +10,7 @@ class HomeController
     {
         $this->render('home/index', [
             'title' => 'Início',
-            'quizzes' => Quiz::allWithContent(),
+            'quizzes' => Quiz::all(),
         ]);
     }
 

@@ -4,6 +4,7 @@ document.querySelectorAll('.quiz-card').forEach(function (card) {
     var result = card.querySelector('.quiz-result');
     var questions = Array.from(card.querySelectorAll('.quiz-question'));
     var progress = card.querySelector('.quiz-progress');
+    var progressBar = card.querySelector('.quiz-progress-bar');
     var feedback = card.querySelector('.quiz-feedback');
     var nextButton = card.querySelector('.quiz-next');
     var index = 0;
@@ -21,6 +22,11 @@ document.querySelectorAll('.quiz-card').forEach(function (card) {
 
         progress.textContent =
             'Pergunta ' + (index + 1) + ' de ' + questions.length;
+        if (progressBar) {
+            var progressValue = Math.round(((index + 1) / questions.length) * 100);
+            progressBar.style.width = progressValue + '%';
+            progressBar.parentElement.setAttribute('aria-valuenow', progressValue);
+        }
         feedback.textContent = '';
         nextButton.disabled = true;
         nextButton.textContent = 'Responder';
@@ -36,6 +42,10 @@ document.querySelectorAll('.quiz-card').forEach(function (card) {
     questions.forEach(function (question) {
         question.addEventListener('change', function (event) {
             if (!answered && event.target.matches('input[type="radio"]')) {
+                question.querySelectorAll('.quiz-answer-option').forEach(function (option) {
+                    option.classList.remove('selected');
+                });
+                event.target.closest('.quiz-answer-option').classList.add('selected');
                 nextButton.disabled = false;
             }
         });
@@ -87,6 +97,9 @@ document.querySelectorAll('.quiz-card').forEach(function (card) {
 
     result.querySelector('.quiz-restart').addEventListener('click', function () {
         questions.forEach(function (question) {
+            question.querySelectorAll('.quiz-answer-option').forEach(function (option) {
+                option.classList.remove('selected');
+            });
             question.querySelectorAll('input[type="radio"]').forEach(
                 function (input) {
                     input.checked = false;

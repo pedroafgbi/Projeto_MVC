@@ -51,6 +51,20 @@ class QuizController
         ]);
     }
 
+    public function play(string $id = ''): void
+    {
+        $quiz = Quiz::find((int) $id);
+        if (!$quiz) {
+            http_response_code(404);
+            exit('Quiz não encontrado.');
+        }
+
+        $this->render('quiz/play', [
+            'title' => $quiz['titulo'],
+            'quiz' => $quiz,
+        ]);
+    }
+
     public function create(): void
     {
         $this->verificarAdmin();

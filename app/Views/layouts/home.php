@@ -41,23 +41,50 @@
                                     Gerenciar quizzes
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= e(url('avatar/index')) ?>">
+                                    <i class="bi bi-person-circle"></i>
+                                    Gerenciar avatares
+                                </a>
+                            </li>
 
+                        <?php endif; ?>
+                        <?php if (!empty($_SESSION['user_id'])): ?>
+                            <li class="nav-item">
+                                <a class="btn btn-success btn-sm my-1 ms-lg-2"
+                                   href="<?= e(url('home/index#quizzes')) ?>">
+                                    <i class="bi bi-patch-question"></i>
+                                    Quizzes
+                                </a>
+                            </li>
                         <?php endif; ?>
                         <li class="nav-item">
                             <a class="nav-link active" aria-current="page" href="<?= e(url('home/index')) ?>">Início</a>
                         </li>
                         <?php if (!empty($_SESSION['user_id'])): ?>
                             <li class="nav-item">
-                                <a class="nav-link" href="<?= e(url('user/index')) ?>">Usuários</a>
+                                <a class="btn btn-outline-light btn-sm my-1 ms-lg-2"
+                                   href="<?= e(url('user/index')) ?>">
+                                    <i class="bi bi-people"></i>
+                                    Usuários
+                                </a>
                             </li>
                         <?php endif; ?>
                     </ul>
                     <?php if (!empty($_SESSION['user_id'])): ?>
-                        <a class="nav-link text-white ms-lg-3" href="<?= e(url('user/profile')) ?>">Perfil</a>
-                        <form method="post" action="<?= e(url('auth/logout')) ?>" class="ms-lg-3">
-                            <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf'] ?? '') ?>">
-                            <button type="submit" class="btn btn-outline-light btn-sm">Sair</button>
-                        </form>
+                        <?php $navAvatar = \App\Models\User::avatar((int) $_SESSION['user_id']); ?>
+                        <a class="nav-link text-white ms-lg-3 d-flex align-items-center"
+                           href="<?= e(url('user/profile')) ?>"
+                           aria-label="Meu perfil" title="Meu perfil">
+                            <?php if ($navAvatar): ?>
+                                <img src="<?= e($navAvatar['imagem_url']) ?>"
+                                     alt="<?= e($navAvatar['nome']) ?>"
+                                     width="36" height="36"
+                                     class="rounded-circle object-fit-cover">
+                            <?php else: ?>
+                                <i class="bi bi-person-circle fs-4" aria-hidden="true"></i>
+                            <?php endif; ?>
+                        </a>
                     <?php else: ?>
                         <a class="nav-link text-white ms-lg-3" href="<?= e(url('auth/login')) ?>">Entrar</a>
                         <a class="btn btn-primary btn-sm ms-lg-3" href="<?= e(url('user/create')) ?>">Cadastre-se</a>

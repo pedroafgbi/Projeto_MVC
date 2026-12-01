@@ -6,7 +6,8 @@ namespace App\Models;
 class User
 {
     // Colunas devolvidas ao PHP. A senha (hash) NUNCA sai daqui.
-    private const COLUMNS = 'id_user, name, last_name, email, cpf, birth_date, active';
+    private const COLUMNS = 'users.id_user, users.name, users.last_name, users.email, '
+        . 'users.cpf, users.birth_date, users.active, users.id_avatar';
 
     /** Lista os usuários ativos (padrão) ou os inativos. */
     public static function all(bool $active = true): array
@@ -21,10 +22,37 @@ class User
     public static function find(int $id): ?array
     {
         $stmt = Database::connect()->prepare(
-            'SELECT ' . self::COLUMNS . ' FROM users WHERE id_user = ?'
+            'SELECT ' . self::COLUMNS . ',
+                    avatares.imagem_url AS avatar_url,
+                    avatares.nome AS avatar_name
+               FROM users
+               LEFT JOIN avatares ON avatares.id_avatar = users.id_avatar
+              WHERE users.id_user = ?'
         );
         $stmt->execute([$id]);
         return $stmt->fetch() ?: null;
+    }
+
+    public static function avatar(int $id): ?array
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT a.nome, a.imagem_url
+               FROM users u
+               LEFT JOIN avatares a ON a.id_avatar = u.id_avatar
+              WHERE u.id_user = ?'
+        );
+        $stmt->execute([$id]);
+        $avatar = $stmt->fetch();
+
+        return $avatar && $avatar['imagem_url'] !== null ? $avatar : null;
+    }
+
+    public static function setAvatar(int $userId, ?int $avatarId): void
+    {
+        $stmt = Database::connect()->prepare(
+            'UPDATE users SET id_avatar = ? WHERE id_user = ?'
+        );
+        $stmt->execute([$avatarId, $userId]);
     }
 
     public static function authenticate(string $email, string $password): ?array

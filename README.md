@@ -55,6 +55,8 @@ projeto_mvc/
    Se o banco já foi criado com a versão antiga do projeto, selecione `meu_mvc`
    no phpMyAdmin e execute `database/Ecomente_crud_user.sql` uma única vez para
    adaptar a tabela `users` sem apagar os registros existentes.
+   Para habilitar a escolha de avatares em um banco existente que já tenha a
+   tabela `avatares`, execute também `database/add_user_avatar.sql` uma única vez.
 3. Copie `config/database.example.php` para `config/database.php` e preencha com os dados do seu MySQL.
 4. Acesse `http://localhost/NOME_DA_PASTA/`.
 
@@ -66,7 +68,9 @@ Alternativa sem Apache: `php -S localhost:8000 -t public public/router.php`.
 - Depois de entrar, é necessário estar autenticado para acessar as páginas do site e a lista de usuários.
 - A sessão usa um cookie de sessão do navegador: ela permanece durante a navegação e termina quando o navegador é fechado.
 - Em `Perfil`, é possível consultar os próprios dados, alterá-los, sair da conta ou excluir a conta permanentemente.
-- Cada usuário só pode alterar a própria conta. As senhas são armazenadas com `password_hash()`.
+- Cada usuário pode alterar a própria conta; somente administradores podem editar ou inativar contas de outras pessoas.
+- A lista de usuários inativos e a reativação de contas são restritas aos administradores. As senhas são armazenadas com `password_hash()`.
+- Administradores podem gerenciar avatares pelo menu `Gerenciar avatares`, cadastrando o nome e a URL pública da imagem.
 
 ## Divisão inicial das tarefas
 

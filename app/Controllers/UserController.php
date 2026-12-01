@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\Avatar;
 use App\Validators\UserValidator;
 
 class UserController
@@ -10,12 +11,18 @@ class UserController
     public function index(): void
     {
         $inactive = ($_GET['status'] ?? '') === 'inativos';
+        $isAdmin = $this->isCurrentUserAdmin();
+
+        if ($inactive && !$isAdmin) {
+            http_response_code(403);
+            exit('Acesso permitido somente ao administrador.');
+        }
 
         $this->render('users/index', [
             'title'  => $inactive ? 'Usuários inativos' : 'Usuários',
             'users'  => User::all(!$inactive),
             'status' => $inactive ? 'inativos' : 'ativos',
-            'single' => false,
+            'isAdmin' => $isAdmin,
             'flash'  => $this->takeFlash(),
             'csrf'   => $this->csrfToken(),
         ]);
@@ -23,24 +30,63 @@ class UserController
 
     public function show(string $id = ''): void
     {
-        $user = $this->findOr404($id);
+        $isAdmin = $this->isCurrentUserAdmin();
+        $user = $this->findOr404($id, !$isAdmin);
 
-        $this->render('users/index', [
-            'title'  => 'Usuário',
-            'users'  => [$user],
-            'status' => (int) $user['active'] === 1 ? 'ativos' : 'inativos',
-            'single' => true,
-            'flash'  => null,
-            'csrf'   => $this->csrfToken(),
+        $this->render('users/show', [
+            'title' => 'Perfil de usuário',
+            'user' => $user,
+            'isOwnProfile' => (int) $user['id_user'] === (int) ($_SESSION['user_id'] ?? 0),
+            'canEdit' => $isAdmin || (
+                (int) $user['active'] === 1 &&
+                (int) $user['id_user'] === (int) ($_SESSION['user_id'] ?? 0)
+            ),
         ]);
     }
 
     public function profile(): void
     {
         $user = $this->currentUser();
+        $this->renderProfile($user);
+    }
+
+    public function updateAvatar(): void
+    {
+        $this->requirePost();
+        $this->checkCsrf();
+
+        $user = $this->currentUser();
+        $input = $_POST['id_avatar'] ?? '';
+        $avatarId = null;
+        $error = null;
+
+        if (!is_string($input)) {
+            $error = 'Seleção de avatar inválida.';
+        } elseif ($input !== '') {
+            $avatarId = filter_var($input, FILTER_VALIDATE_INT);
+            if (!$avatarId || !Avatar::find((int) $avatarId)) {
+                $error = 'Selecione um avatar disponível.';
+            }
+        }
+
+        if ($error !== null) {
+            http_response_code(422);
+            $this->renderProfile($user, ['avatar' => $error]);
+            return;
+        }
+
+        User::setAvatar((int) $user['id_user'], $avatarId ? (int) $avatarId : null);
+        $this->flash('Avatar atualizado com sucesso.');
+        $this->redirect('user/profile');
+    }
+
+    private function renderProfile(array $user, array $errors = []): void
+    {
         $this->render('users/profile', [
             'title' => 'Meu perfil',
             'user' => $user,
+            'avatars' => Avatar::all(),
+            'errors' => $errors,
             'csrf' => $this->csrfToken(),
             'flash' => $this->takeFlash(),
         ]);
@@ -110,7 +156,7 @@ class UserController
 
     public function edit(string $id = ''): void
     {
-        $user = $this->findOwnedOr404($id, true); 
+        $user = $this->findEditableOr404($id, true);
 
         $old = [
             'name'       => $user['name'],
@@ -127,7 +173,7 @@ class UserController
         $this->requirePost();
         $this->checkCsrf();
 
-        $user = $this->findOwnedOr404($id, true);
+        $user = $this->findEditableOr404($id, true);
         $userId = (int) $user['id_user'];
 
         $input = $this->readInput();
@@ -156,17 +202,22 @@ class UserController
         }
 
         $this->flash('Dados atualizados com sucesso.');
-        $this->redirect('user/profile');
+        $this->redirect(
+            $userId === (int) ($_SESSION['user_id'] ?? 0)
+                ? 'user/profile'
+                : 'user/show/' . $userId
+        );
     }
 
     /* ---------- Inativar / reativar ---------- */
 
     public function inactivate(string $id = ''): void
     {
+        $this->requireAdmin();
         $this->requirePost();
         $this->checkCsrf();
 
-        $user = $this->findOwnedOr404($id);
+        $user = $this->findOr404($id, true);
         User::setActive((int) $user['id_user'], false);
 
         $this->flash('Usuário inativado.');
@@ -175,10 +226,11 @@ class UserController
 
     public function activate(string $id = ''): void
     {
+        $this->requireAdmin();
         $this->requirePost();
         $this->checkCsrf();
 
-        $user = $this->findOwnedOr404($id);
+        $user = $this->findOr404($id);
         User::setActive((int) $user['id_user'], true);
 
         $this->flash('Usuário reativado.');
@@ -192,6 +244,20 @@ class UserController
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
             exit('Método não permitido');
+        }
+    }
+
+    private function isCurrentUserAdmin(): bool
+    {
+        $userId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT);
+        return $userId !== false && $userId !== null && User::isAdmin((int) $userId);
+    }
+
+    private function requireAdmin(): void
+    {
+        if (!$this->isCurrentUserAdmin()) {
+            http_response_code(403);
+            exit('Acesso permitido somente ao administrador.');
         }
     }
 
@@ -210,13 +276,17 @@ class UserController
         return $user;
     }
 
-    private function findOwnedOr404(string $id, bool $mustBeActive = false): array
+    private function findEditableOr404(string $id, bool $mustBeActive = false): array
     {
-        $user = $this->findOr404($id, $mustBeActive);
-        if ((int) $user['id_user'] !== (int) ($_SESSION['user_id'] ?? 0)) {
+        $isAdmin = $this->isCurrentUserAdmin();
+        $user = $this->findOr404($id, $mustBeActive && !$isAdmin);
+        $isOwnAccount = (int) $user['id_user'] === (int) ($_SESSION['user_id'] ?? 0);
+
+        if (!$isAdmin && !$isOwnAccount) {
             http_response_code(403);
-            exit('Você só pode alterar os dados da sua própria conta.');
+            exit('Somente administradores podem alterar contas de outros usuários.');
         }
+
         return $user;
     }
 
