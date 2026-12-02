@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title><?= e($title ?? 'Projeto MVC') ?></title>
+    <title><?= e($title ?? 'EcoMente') ?></title>
 
-    <link rel="icon" href="<?= e(asset('img/logo.png')) ?>">
+    <link rel="icon" href="<?= e(asset('img/ecomente-logo.svg')) ?>">
     <!-- Bootstrap Icons (CDN, como no template original) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet">
     <!-- Tema Modern Business (Start Bootstrap): já inclui o Bootstrap -->
@@ -21,8 +21,8 @@
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container px-5">
                 <a class="navbar-brand d-flex align-items-center gap-2" href="<?= e(url('home/index')) ?>">
-                    <img src="<?= e(asset('img/logo.png')) ?>" alt="Logo do projeto" width="32" height="32">
-                    Projeto MVC
+                    <img src="<?= e(asset('img/ecomente-logo.svg')) ?>" alt="Logo EcoMente" width="32" height="32">
+                    EcoMente
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                     aria-controls="menu" aria-expanded="false" aria-label="Alternar menu">
@@ -102,7 +102,7 @@
         <div class="container px-5">
             <div class="row align-items-center justify-content-between flex-column flex-sm-row">
                 <div class="col-auto">
-                    <div class="small m-0 text-white">Projeto MVC em PHP &copy; <?= date('Y') ?></div>
+                    <div class="small m-0 text-white">Todos os direitos assegurados &copy; <?= date('Y') ?></div>
                 </div>
                 <div class="col-auto">
                     <span class="small text-white-50">Programação de Sistemas para Web I</span>
